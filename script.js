@@ -1,4 +1,4 @@
-﻿/**
+/**
  * RED DEVILS STORE - OFFICIAL JAVASCRIPT ENGINE
  * Full Single-Page Application (SPA) architecture for Manchester United E-commerce
  */
@@ -300,6 +300,10 @@ function navigateTo(viewName, params = {}) {
       initMoscowHistoryPage();
       if (window.MotionPrimitives && targetViewEl) window.MotionPrimitives.init(targetViewEl);
       break;
+    case 'support':
+      targetViewEl = document.getElementById('viewSupport');
+      crumbName = 'Hỗ Trợ Khách Hàng';
+      break;
     default:
       targetViewEl = document.getElementById('viewHome');
       crumbName = 'Trang Chủ';
@@ -323,6 +327,14 @@ function navigateTo(viewName, params = {}) {
     }
   });
 
+  // Keep browser history/bookmarks in sync with the SPA view
+  if (['home', 'shop', 'product-detail', 'cart', 'checkout', 'tracking', 'history', 'support'].includes(viewName)) {
+    const nextHash = '#' + viewName;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState({ view: viewName }, '', nextHash);
+    }
+  }
+
   // Close mobile menu if open
   const navMenu = document.getElementById('navMenu');
   if (navMenu) navMenu.classList.remove('open');
@@ -345,6 +357,16 @@ function setupNavigationListeners() {
       const prodId = navBtn.getAttribute('data-prod-id');
       navigateTo(target, { filter, id: prodId });
     }
+  });
+
+  // Keep direct URL/hash navigation and browser Back/Forward working
+  window.addEventListener('popstate', () => {
+    const hash = window.location.hash.replace('#', '') || 'home';
+    navigateTo(['home', 'shop', 'cart', 'checkout', 'tracking', 'history', 'support'].includes(hash) ? hash : 'home');
+  });
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '') || 'home';
+    navigateTo(['home', 'shop', 'cart', 'checkout', 'tracking', 'history', 'support'].includes(hash) ? hash : 'home');
   });
 
   // Mobile menu hamburger
@@ -1468,21 +1490,23 @@ function setupVoucherListeners() {
 
     if (clean === 'GLORYMU') {
       state.voucherCode = 'GLORYMU';
-      state.discountRate = 0.1; // 10%
+      state.discountRate = 0.4; // 40%
       state.flatDiscount = 0;
+      state.hasFreeShipPerk = false;
       if (msgEl) {
-        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã GLORYMU giảm 10% thành công!</span>';
+        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã GLORYMU giảm 40% thành công!</span>';
       }
-      showToast('Áp dụng mã GLORYMU thành công (-10%)', 'success');
+      showToast('Áp dụng mã GLORYMU thành công (-40%)', 'success');
       playTone(600, 'triangle', 0.15);
     } else if (clean === 'MUFC50K') {
       state.voucherCode = 'MUFC50K';
-      state.flatDiscount = 50000;
+      state.flatDiscount = 0;
       state.discountRate = 0;
+      state.hasFreeShipPerk = true;
       if (msgEl) {
-        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã MUFC50K giảm 50.000đ!</span>';
+        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã MUFC50K miễn phí vận chuyển!</span>';
       }
-      showToast('Áp dụng mã MUFC50K thành công (-50K)', 'success');
+      showToast('Áp dụng mã MUFC50K thành công (FREESHIP)', 'success');
       playTone(600, 'triangle', 0.15);
     } else if (clean === 'FREESHIP') {
       state.voucherCode = 'FREESHIP';
@@ -1881,6 +1905,34 @@ function setupSizeGuideListeners() {
       closeSizeGuideModal();
       showToast(`Đã chọn Size ${rec} cho áo đấu của bạn!`, 'success');
       playTone(500, 'sine', 0.1);
+    });
+  }
+}
+
+function setupSupportListeners() {
+  const floatingBtn = document.getElementById('supportFloatingBtn');
+  if (floatingBtn) {
+    floatingBtn.addEventListener('click', () => navigateTo('support'));
+  }
+
+  const faqItems = document.querySelectorAll('.support-faq-item');
+  faqItems.forEach(item => {
+    item.addEventListener('toggle', () => {
+      if (item.open) {
+        faqItems.forEach(other => { if (other !== item) other.open = false; });
+      }
+    });
+  });
+
+  const supportForm = document.getElementById('supportRequestForm');
+  if (supportForm) {
+    supportForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(supportForm);
+      const name = data.get('name') || 'Quý khách';
+      showToast(`Cảm ơn ${name}! Yêu cầu hỗ trợ đã được gửi thành công.`, 'success');
+      supportForm.reset();
+      playTone?.(620, 'sine', 0.12);
     });
   }
 }
@@ -2956,21 +3008,23 @@ function setupVoucherListeners() {
       playTone(720, 'triangle', 0.2);
     } else if (clean === 'GLORYMU') {
       state.voucherCode = 'GLORYMU';
-      state.discountRate = 0.1;
+      state.discountRate = 0.4;
       state.flatDiscount = 0;
+      state.hasFreeShipPerk = false;
       if (msgEl) {
-        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã GLORYMU giảm 10% thành công!</span>';
+        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã GLORYMU giảm 40% thành công!</span>';
       }
-      showToast('Áp dụng mã GLORYMU thành công (-10%)', 'success');
+      showToast('Áp dụng mã GLORYMU thành công (-40%)', 'success');
       playTone(600, 'triangle', 0.15);
     } else if (clean === 'MUFC50K') {
       state.voucherCode = 'MUFC50K';
-      state.flatDiscount = 50000;
+      state.flatDiscount = 0;
       state.discountRate = 0;
+      state.hasFreeShipPerk = true;
       if (msgEl) {
-        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã MUFC50K giảm 50.000đ!</span>';
+        msgEl.innerHTML = '<span style="color:#15603A; font-weight:600;">✓ Áp dụng mã MUFC50K miễn phí vận chuyển!</span>';
       }
-      showToast('Áp dụng mã MUFC50K thành công (-50K)', 'success');
+      showToast('Áp dụng mã MUFC50K thành công (FREESHIP)', 'success');
       playTone(600, 'triangle', 0.15);
     } else if (clean === 'FREESHIP') {
       state.voucherCode = 'FREESHIP';
@@ -3743,6 +3797,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCheckoutListeners();
   setupCheckoutMinigames();
   setupSizeGuideListeners();
+  setupSupportListeners();
   setupSoundListeners();
 
   // Delegate [data-open-product] clicks (e.g., from History 2008 page to Retro 2008 product detail)
@@ -3761,7 +3816,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Check URL hash for direct links (e.g. #shop, #customizer, #cart, #checkout, #history)
   const hash = window.location.hash.replace('#', '');
-  if (['home', 'shop', 'customizer', 'cart', 'checkout', 'history'].includes(hash)) {
+  if (['home', 'shop', 'customizer', 'cart', 'checkout', 'history', 'support'].includes(hash)) {
     navigateTo(hash);
   } else {
     navigateTo('home');
