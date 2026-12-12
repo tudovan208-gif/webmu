@@ -793,13 +793,14 @@ async def generate_tryon(
 
 
 # ==================== SERVE WEBMU FRONTEND ON LOCALHOST ====================
-@app.get("/")
-async def serve_index() -> FileResponse:
-    return FileResponse(WEBDESIGN_DIR / "index.html")
+# On Vercel, Edge CDN serves static files directly and routes only /api/* to FastAPI.
+if not os.getenv("VERCEL"):
+    @app.get("/")
+    async def serve_index() -> FileResponse:
+        return FileResponse(WEBDESIGN_DIR / "index.html")
 
-
-if WEBDESIGN_DIR.exists():
-    app.mount("/", StaticFiles(directory=str(WEBDESIGN_DIR), html=True), name="webdesign")
+    if WEBDESIGN_DIR.exists():
+        app.mount("/", StaticFiles(directory=str(WEBDESIGN_DIR), html=True), name="webdesign")
 
 
 if __name__ == "__main__":
