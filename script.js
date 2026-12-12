@@ -688,6 +688,9 @@ function createProductCardHtml(prod) {
           <button class="btn btn-sm btn-primary btn-block" data-navigate="product-detail" data-prod-id="${prod.id}">
             <i class="fa-solid fa-eye"></i> Xem Chi Tiết
           </button>
+          <button class="btn btn-sm btn-tryon-card btn-block" type="button" data-tryon-id="${prod.id}">
+            <i class="fa-solid fa-camera"></i> Thử Áo AI
+          </button>
         </div>
       </div>
       <div class="p-card-body">
@@ -703,7 +706,10 @@ function createProductCardHtml(prod) {
         </div>
         <div class="p-card-footer-btns">
           <button class="btn btn-outline btn-sm btn-block" data-navigate="product-detail" data-prod-id="${prod.id}">
-            <i class="fa-solid fa-shirt"></i> Chọn Size & Mua
+            <i class="fa-solid fa-shirt"></i> Chọn Size
+          </button>
+          <button class="btn btn-tryon-inline btn-sm" type="button" data-tryon-id="${prod.id}" title="Thử áo bằng Camera AI">
+            <i class="fa-solid fa-camera"></i> Thử Áo
           </button>
           <button class="btn btn-primary btn-sm btn-quick-add" data-id="${prod.id}" title="Thêm nhanh vào giỏ">
             <i class="fa-solid fa-cart-plus"></i>
@@ -956,6 +962,11 @@ function renderProductDetail(productId) {
         </button>
         <button class="btn btn-secondary btn-large btn-block" id="btnDetailBuyNow">
           <i class="fa-solid fa-bolt"></i> MUA NGAY (GIAO 2H)
+        </button>
+      </div>
+      <div class="p-detail-tryon-row">
+        <button type="button" class="btn btn-tryon-detail btn-large btn-block" data-tryon-id="${prod.id}">
+          <i class="fa-solid fa-camera"></i> THỬ ÁO TRỰC TIẾP BẰNG CAMERA (AI)
         </button>
       </div>
 
@@ -3835,4 +3846,30 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.MotionPrimitives) {
     window.MotionPrimitives.init(document);
   }
+
+  // Expose store bridge for AI Chatbot & Dual-Mode Virtual Try-On modules
+  window.MU_PRODUCTS = PRODUCTS;
+  window.MUStoreBridge = {
+    navigateTo,
+    getState: () => state,
+    quickAddToCart: (productId) => {
+      const prod = PRODUCTS.find((p) => p.id === productId);
+      if (!prod) return;
+      addToCart({
+        id: prod.id,
+        name: prod.name,
+        kitType: prod.kitType,
+        version: 'player',
+        size: 'M',
+        customName: 'BRUNO',
+        customNumber: 8,
+        badge: 'pl',
+        price: prod.playerPrice,
+        quantity: 1
+      });
+      showToast(`Đã thêm ${prod.name} vào giỏ hàng!`, 'success');
+      if (typeof playCashChime === 'function') playCashChime();
+      openCartDrawer();
+    }
+  };
 });

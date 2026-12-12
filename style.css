@@ -7427,3 +7427,948 @@ input, select, textarea {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   15. AI SUPPORT CHATBOT & DUAL-MODE AI VIRTUAL TRY-ON (EDITORIAL DESIGN)
+   ========================================================================== */
+
+/* --- 15.1 Product Card & Detail Page Try-On Trigger Buttons --- */
+.p-card-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn-tryon-card,
+.btn-tryon-inline {
+  background: #141312 !important;
+  color: #FAF7F2 !important;
+  border: 1px solid #141312 !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.btn-tryon-card:hover,
+.btn-tryon-inline:hover {
+  background: #C8102E !important;
+  border-color: #C8102E !important;
+  color: #FFFFFF !important;
+}
+
+.p-detail-tryon-row {
+  margin-top: 10px;
+}
+
+.btn-tryon-detail {
+  background: #FAF7F2 !important;
+  color: #141312 !important;
+  border: 1.5px solid #141312 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.btn-tryon-detail:hover {
+  background: #141312 !important;
+  color: #FAF7F2 !important;
+}
+
+/* Support Center AI Contact Card */
+.support-contact-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+}
+
+.support-ai-card {
+  text-align: left;
+  cursor: pointer;
+  border: 1.5px solid #C8102E !important;
+  background: #FFFDFB !important;
+}
+
+.support-ai-card .support-contact-icon {
+  background: #C8102E !important;
+  color: #FFFFFF !important;
+}
+
+/* --- 15.2 Floating AI Chatbot Launcher & Panel --- */
+.mu-chatbot-root {
+  position: fixed;
+  right: 22px;
+  bottom: 84px; /* Stacked cleanly above #supportFloatingBtn */
+  z-index: 1050;
+  font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', 'Inter', sans-serif;
+}
+
+.mu-chatbot-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  background: #141312;
+  color: #FAF7F2;
+  border: 1px solid #2E2B28;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(20, 19, 18, 0.18);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.mu-chatbot-fab:hover {
+  background: #C8102E;
+  border-color: #C8102E;
+  transform: translateY(-2px);
+}
+
+.chat-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #A8A29A;
+  flex-shrink: 0;
+}
+
+.chat-status-dot.online {
+  background: #22C55E;
+}
+
+.chat-status-dot.standby {
+  background: #D97706;
+}
+
+.mu-chatbot-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 138px;
+  width: min(400px, calc(100vw - 28px));
+  height: min(560px, calc(100vh - 170px));
+  background: #FAF7F2;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 8px;
+  box-shadow: 0 18px 46px rgba(20, 19, 18, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+  z-index: 1060;
+}
+
+.mu-chatbot-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.mu-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: #141312;
+  color: #FAF7F2;
+  border-bottom: 1px solid #2A2724;
+}
+
+.mu-chat-header-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mu-chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: #C8102E;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.mu-chat-header h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #FAF7F2;
+  line-height: 1.2;
+}
+
+.mu-chat-engine-badge {
+  display: block;
+  font-size: 0.72rem;
+  color: #D6CFC4;
+  margin-top: 2px;
+}
+
+.mu-chat-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mu-chat-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: rgba(250, 247, 242, 0.12);
+  color: #FAF7F2;
+  border: 1px solid rgba(250, 247, 242, 0.2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+
+.mu-chat-icon-btn:hover {
+  background: #C8102E;
+  border-color: #C8102E;
+}
+
+.mu-chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #F2ECE4;
+  border-bottom: 1px solid #E4DDD3;
+}
+
+.mu-chat-suggest-btn {
+  padding: 5px 9px;
+  background: #FFFFFF;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.mu-chat-suggest-btn:hover {
+  border-color: #C8102E;
+  color: #C8102E;
+}
+
+.mu-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #FAF7F2;
+}
+
+.mu-chat-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.mu-chat-msg.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.mu-chat-msg.is-bot {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.mu-chat-bubble {
+  padding: 10px 13px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  word-break: break-word;
+}
+
+.mu-chat-msg.is-user .mu-chat-bubble {
+  background: #C8102E;
+  color: #FFFFFF;
+}
+
+.mu-chat-msg.is-bot .mu-chat-bubble {
+  background: #FFFFFF;
+  color: #141312;
+  border: 1px solid #E4DDD3;
+}
+
+.mu-chat-msg.is-typing .mu-chat-bubble {
+  color: #524E48;
+  font-style: italic;
+}
+
+.mu-chat-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mu-chat-action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #141312;
+  color: #FAF7F2;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mu-chat-action-chip:hover {
+  background: #C8102E;
+}
+
+.mu-chat-rag-meta {
+  margin-top: 4px;
+  font-size: 0.69rem;
+  color: #7A746C;
+}
+
+.mu-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border-top: 1px solid #E4DDD3;
+}
+
+.mu-chat-form input {
+  flex: 1;
+  padding: 9px 12px;
+  background: #FAF7F2;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.mu-chat-form input:focus {
+  border-color: #141312;
+}
+
+.mu-chat-send-btn {
+  width: 40px;
+  height: 38px;
+  background: #C8102E;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mu-chat-send-btn:hover:not(:disabled) {
+  background: #9E0B22;
+}
+
+.mu-chat-send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --- 15.3 Dual-Mode AI Virtual Try-On Modal --- */
+.tryon-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 19, 18, 0.76);
+  backdrop-filter: blur(4px);
+  z-index: 1250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms ease;
+}
+
+.tryon-modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tryon-modal-window {
+  width: 100%;
+  max-width: 1120px;
+  max-height: 92vh;
+  background: #FAF7F2;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.tryon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E4DDD3;
+}
+
+.tryon-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #C8102E;
+}
+
+.tryon-header h3 {
+  margin: 2px 0 0;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+  color: #141312 !important;
+}
+
+.tryon-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tryon-status-pill {
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #E4DDD3;
+  background: #F2ECE4;
+  color: #141312;
+}
+
+.tryon-status-pill.is-ok {
+  background: #EBF7F0;
+  border-color: #15603A;
+  color: #15603A;
+}
+
+.tryon-status-pill.is-loading {
+  background: #FEF3C7;
+  border-color: #B45309;
+  color: #92400E;
+}
+
+.tryon-status-pill.is-warn {
+  background: #FDF2F4;
+  border-color: #C8102E;
+  color: #9E0B22;
+}
+
+.tryon-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  background: #FFFFFF;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tryon-close-btn:hover {
+  background: #141312;
+  color: #FAF7F2;
+  border-color: #141312;
+}
+
+.tryon-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.95fr);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tryon-stage-col {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-right: 1px solid #E4DDD3;
+  background: #F2ECE4;
+}
+
+.tryon-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  background: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#tryonCanvas {
+  max-width: 100%;
+  max-height: 520px;
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+/* Consent Overlay */
+.tryon-consent-overlay {
+  position: absolute;
+  inset: 0;
+  background: #FAF7F2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 5;
+}
+
+.tryon-consent-card {
+  max-width: 470px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #E4DDD3;
+  border-radius: 6px;
+  padding: 26px 24px;
+}
+
+.tryon-consent-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 6px;
+  background: #FDF2F4;
+  color: #C8102E;
+  border: 1px solid #F3C6CE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.tryon-consent-card h4 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #141312;
+  margin-bottom: 8px;
+}
+
+.tryon-consent-card p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #524E48;
+  margin-bottom: 16px;
+}
+
+.tryon-camera-error {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #FDF2F4;
+  border: 1px solid #C8102E;
+  border-radius: 4px;
+  color: #9E0B22;
+  font-size: 0.82rem;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.tryon-consent-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tryon-consent-note {
+  display: block;
+  font-size: 0.76rem;
+  color: #7A746C;
+}
+
+/* Mode 2 Result Overlay */
+.tryon-ai-result-wrap {
+  position: absolute;
+  inset: 0;
+  background: #FAF7F2;
+  z-index: 10;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tryon-result-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E4DDD3;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #141312;
+}
+
+.tryon-result-top-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.tryon-vton-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E4DDD3;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.tryon-vton-loading span {
+  font-size: 0.82rem;
+  color: #524E48;
+}
+
+.tryon-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #E4DDD3;
+  border-top-color: #C8102E;
+  border-radius: 50%;
+  animation: tryonSpin 0.8s linear infinite;
+}
+
+@keyframes tryonSpin {
+  to { transform: rotate(360deg); }
+}
+
+.tryon-vton-error {
+  padding: 12px 14px;
+  background: #FDF2F4;
+  border: 1px solid #C8102E;
+  border-radius: 4px;
+  color: #9E0B22;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.tryon-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tryon-compare-card {
+  margin: 0;
+  background: #FFFFFF;
+  border: 1px solid #E4DDD3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tryon-compare-card.is-highlight {
+  border-color: #C8102E;
+}
+
+.tryon-compare-card figcaption {
+  padding: 7px 10px;
+  background: #F2ECE4;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #141312;
+  border-bottom: 1px solid #E4DDD3;
+}
+
+.tryon-compare-card.is-highlight figcaption {
+  background: #C8102E;
+  color: #FFFFFF;
+}
+
+.tryon-compare-card img {
+  width: 100%;
+  height: 290px;
+  object-fit: contain;
+  background: #141312;
+  display: block;
+}
+
+/* Stage Actions Bar */
+.tryon-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tryon-stage-actions .btn.active {
+  background: #141312;
+  color: #FAF7F2;
+  border-color: #141312;
+}
+
+.tryon-stop-btn {
+  margin-left: auto;
+  color: #9E0B22 !important;
+  border-color: #C8102E !important;
+}
+
+/* Right Controls Column */
+.tryon-controls-col {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #FAF7F2;
+}
+
+.tryon-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tryon-mode-tab {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  background: #FFFFFF;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tryon-mode-tab.active {
+  background: #141312;
+  color: #FAF7F2;
+  border-color: #141312;
+}
+
+.tryon-mode-tab .tab-index {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 5px;
+  background: #C8102E;
+  color: #FFFFFF;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tryon-mode-tab strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.tryon-mode-tab small {
+  display: block;
+  font-size: 0.7rem;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.tryon-section-block {
+  background: #FFFFFF;
+  border: 1px solid #E4DDD3;
+  border-radius: 6px;
+  padding: 13px 14px;
+}
+
+.tryon-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #524E48;
+}
+
+.tryon-reset-link {
+  background: none;
+  border: none;
+  color: #C8102E;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tryon-shirt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.tryon-shirt-tile {
+  padding: 5px;
+  background: #FAF7F2;
+  border: 1.5px solid #E4DDD3;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 140ms ease;
+}
+
+.tryon-shirt-tile.active {
+  border-color: #C8102E;
+  background: #FDF2F4;
+}
+
+.tryon-shirt-tile img {
+  width: 100%;
+  height: 54px;
+  object-fit: contain;
+}
+
+.tryon-shirt-tile span {
+  font-size: 0.63rem;
+  font-weight: 700;
+  color: #141312;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tryon-sliders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tryon-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #141312;
+}
+
+.tryon-slider-row span {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.tryon-slider-row strong {
+  font-variant-numeric: tabular-nums;
+  color: #C8102E;
+}
+
+.tryon-slider-row input[type="range"] {
+  accent-color: #C8102E;
+  width: 100%;
+  cursor: pointer;
+}
+
+.tryon-vton-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #524E48;
+  margin: 0 0 12px;
+}
+
+.tryon-select-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #141312;
+}
+
+.tryon-select-label select {
+  padding: 8px 10px;
+  background: #FAF7F2;
+  color: #141312;
+  border: 1px solid #C9C0B3;
+  border-radius: 4px;
+  font-size: 0.82rem;
+}
+
+.tryon-footer-cta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #E4DDD3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tryon-selected-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tryon-selected-meta strong {
+  font-size: 0.88rem;
+  color: #141312;
+}
+
+.tryon-selected-meta span {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #C8102E;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .tryon-body-grid {
+    grid-template-columns: 1fr;
+  }
+  .tryon-stage-col {
+    border-right: none;
+    border-bottom: 1px solid #E4DDD3;
+  }
+  .tryon-viewport {
+    min-height: 320px;
+  }
+  .tryon-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}

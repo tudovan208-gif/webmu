@@ -1583,6 +1583,10 @@
             <span class="support-contact-icon"><i class="fa-solid fa-comment-dots"></i></span>
             <div><small>Chat Zalo</small><strong>Nhắn tin ngay</strong><span>Hỗ trợ nhanh từ 08:00 – 22:00</span></div>
           </a>
+          <button class="support-contact-card support-ai-card" id="btnSupportOpenAiChat" type="button">
+            <span class="support-contact-icon"><i class="fa-solid fa-robot"></i></span>
+            <div><small>Trợ lý AI 24/7</small><strong>Hỏi AI Quỷ Đỏ</strong><span>Tư vấn size, giá áo, voucher &amp; thử áo</span></div>
+          </button>
         </div>
 
         <div class="support-layout">
@@ -2154,6 +2158,255 @@
     </div>
   </div>
 
+  <!-- ==================== DUAL-MODE AI VIRTUAL TRY-ON MODAL ==================== -->
+  <div class="modal-overlay tryon-modal-overlay" id="aiTryOnModal" role="dialog" aria-modal="true" aria-label="Phòng Thử Áo AI bằng Camera">
+    <div class="tryon-modal-window">
+      <!-- Header -->
+      <div class="tryon-header">
+        <div class="tryon-header-left">
+          <span class="tryon-eyebrow">AI VIRTUAL FITTING ROOM · DUAL-MODE</span>
+          <h3>Phòng Thử Áo Manchester United Bằng Camera AI</h3>
+        </div>
+        <div class="tryon-header-right">
+          <span class="tryon-status-pill is-neutral" id="tryonLiveStatus">Sẵn sàng bật Camera hoặc Tải ảnh</span>
+          <button type="button" class="tryon-close-btn" id="btnCloseTryOnModal" aria-label="Đóng phòng thử áo">
+            <i class="fa-solid fa-xmark"></i> Đóng
+          </button>
+        </div>
+      </div>
+
+      <!-- Body 2-Column Editorial Grid -->
+      <div class="tryon-body-grid">
+        <!-- Left: Camera / Canvas / Result Stage -->
+        <div class="tryon-stage-col">
+          <div class="tryon-viewport" id="tryonViewport">
+            <!-- Hidden raw video feed (kept clean for Mode 2 AI capture) -->
+            <video id="tryonVideo" autoplay playsinline muted style="display:none;"></video>
+            <!-- Visible live AR canvas -->
+            <canvas id="tryonCanvas"></canvas>
+
+            <!-- Explicit Camera Permission & Privacy Consent Screen -->
+            <div class="tryon-consent-overlay" id="tryonConsentOverlay">
+              <div class="tryon-consent-card">
+                <div class="tryon-consent-icon">
+                  <i class="fa-solid fa-camera"></i>
+                </div>
+                <h4>Cho Phép Sử Dụng Camera Để Thử Áo</h4>
+                <p>
+                  Trình duyệt sẽ hỏi quyền truy cập Webcam để AI quét dáng vai và ướm áo Manchester United trực tiếp lên người bạn.
+                  Hình ảnh chỉ phục vụ việc thử áo và không lưu trữ trên máy chủ.
+                </p>
+                <div class="tryon-camera-error" id="tryonCameraError" style="display:none;"></div>
+                <div class="tryon-consent-actions">
+                  <button type="button" class="btn btn-primary btn-large" id="btnTryonAllowCamera">
+                    <i class="fa-solid fa-video"></i> Cho Phép &amp; Bật Camera
+                  </button>
+                  <button type="button" class="btn btn-outline btn-large" id="btnTryonUploadConsent">
+                    <i class="fa-solid fa-upload"></i> Tải Ảnh Từ Máy (Không cần Camera)
+                  </button>
+                </div>
+                <span class="tryon-consent-note">Mẹo: Đứng cách màn hình 1–1.5m nơi đủ sáng để AI nhận diện vai chuẩn nhất.</span>
+              </div>
+            </div>
+
+            <!-- Mode 2 Generative AI Before/After Result Overlay -->
+            <div class="tryon-ai-result-wrap" id="tryonAiResultWrap" style="display:none;">
+              <div class="tryon-result-topbar">
+                <span id="tryonVtonProviderBadge">AI Virtual Try-On (Chân Thực)</span>
+                <div class="tryon-result-top-btns">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnDownloadVtonResult">
+                    <i class="fa-solid fa-download"></i> Tải Ảnh HD
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline" id="btnCloseVtonResult">
+                    <i class="fa-solid fa-arrow-left"></i> Quay Lại Camera
+                  </button>
+                </div>
+              </div>
+
+              <div class="tryon-vton-loading" id="tryonVtonLoading" style="display:none;">
+                <div class="tryon-spinner"></div>
+                <strong>AI đang phân tích dáng người và mặc áo thật lên ảnh...</strong>
+                <span>Quá trình xử lý mất khoảng 10–25 giây (tự giữ nếp gấp vải &amp; ánh sáng tự nhiên).</span>
+              </div>
+
+              <div class="tryon-vton-error" id="tryonVtonError" style="display:none;"></div>
+
+              <div class="tryon-compare-grid">
+                <figure class="tryon-compare-card">
+                  <figcaption>Ảnh gốc</figcaption>
+                  <img id="tryonBeforeImg" alt="Ảnh gốc người dùng">
+                </figure>
+                <figure class="tryon-compare-card is-highlight">
+                  <figcaption>Kết quả AI Mặc Áo Thật</figcaption>
+                  <img id="tryonAfterImg" alt="Kết quả AI mặc thử áo đấu Manchester United" style="display:none;">
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden File Upload Input -->
+          <input type="file" id="tryonUploadInput" accept="image/*" style="display:none;">
+
+          <!-- Stage Action Bar (visible once camera or photo active) -->
+          <div class="tryon-stage-actions" id="tryonStageActions" style="display:none;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnRunGenerativeTryOn">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Chụp &amp; Mặc Thử Chuẩn AI (Chân Thực)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnTryonSnapAr">
+              <i class="fa-solid fa-download"></i> Lưu Ảnh AR
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnTryonToggleSkeleton" title="Hiển thị các điểm khớp vai/hông của MediaPipe Pose">
+              <i class="fa-solid fa-bone"></i> Khung Xương AI
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnTryonUploadBar">
+              <i class="fa-solid fa-image"></i> Đổi Ảnh Tải Lên
+            </button>
+            <button type="button" class="btn btn-outline btn-sm tryon-stop-btn" id="btnTryonStopCamera">
+              <i class="fa-solid fa-video-slash"></i> Tắt Camera
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Dual-Mode Switcher, 8-Shirt Picker & Fit Controls -->
+        <aside class="tryon-controls-col">
+          <!-- Mode Switcher -->
+          <div class="tryon-mode-tabs" role="tablist">
+            <button type="button" class="tryon-mode-tab active" data-tryon-mode="ar" role="tab">
+              <span class="tab-index">01</span>
+              <div>
+                <strong>AR Camera 30 FPS</strong>
+                <small>MediaPipe Pose · Miễn phí</small>
+              </div>
+            </button>
+            <button type="button" class="tryon-mode-tab" data-tryon-mode="vton" role="tab">
+              <span class="tab-index">02</span>
+              <div>
+                <strong>AI Mặc Áo Thật</strong>
+                <small>FASHN / IDM-VTON · Chân thực</small>
+              </div>
+            </button>
+          </div>
+
+          <!-- Quick 8-Shirt Selector -->
+          <div class="tryon-section-block">
+            <div class="tryon-block-head">
+              <span>CHỌN NHANH 8 MẪU ÁO MU</span>
+            </div>
+            <div class="tryon-shirt-grid" id="tryonShirtGrid">
+              <!-- Populated by ai-tryon.js -->
+            </div>
+          </div>
+
+          <!-- Mode 1 Controls: Precision AR Fit Sliders -->
+          <div class="tryon-section-block" id="tryonArControls">
+            <div class="tryon-block-head">
+              <span>TINH CHỈNH KHỚP ÁO AR</span>
+              <button type="button" class="tryon-reset-link" id="btnTryonResetFit">Đặt lại</button>
+            </div>
+            <div class="tryon-sliders-list">
+              <label class="tryon-slider-row">
+                <span>Độ rộng áo <strong id="tryonScaleWVal">106%</strong></span>
+                <input type="range" id="tryonScaleW" min="0.75" max="1.55" step="0.02" value="1.06">
+              </label>
+              <label class="tryon-slider-row">
+                <span>Độ dài thân áo <strong id="tryonScaleHVal">106%</strong></span>
+                <input type="range" id="tryonScaleH" min="0.75" max="1.45" step="0.02" value="1.06">
+              </label>
+              <label class="tryon-slider-row">
+                <span>Dịch lên / xuống <strong id="tryonOffsetYVal">0px</strong></span>
+                <input type="range" id="tryonOffsetY" min="-60" max="60" step="2" value="0">
+              </label>
+              <label class="tryon-slider-row">
+                <span>Độ hòa trộn <strong id="tryonOpacityVal">94%</strong></span>
+                <input type="range" id="tryonOpacity" min="0.60" max="1.00" step="0.02" value="0.94">
+              </label>
+            </div>
+          </div>
+
+          <!-- Mode 2 Controls: Generative VTON Selector -->
+          <div class="tryon-section-block" id="tryonVtonControls" style="display:none;">
+            <div class="tryon-block-head">
+              <span>CHẾ ĐỘ AI MẶC ÁO CHÂN THỰC</span>
+            </div>
+            <p class="tryon-vton-desc">
+              Chụp khung hình sạch từ camera (hoặc dùng ảnh bạn tải lên) và gửi sang mô hình khuếch tán Virtual Try-On để tái tạo nếp gấp vải, bóng đổ và tay áo tự nhiên.
+            </p>
+            <label class="tryon-select-label">
+              <span>Động cơ AI xử lý:</span>
+              <select id="tryonProviderSelect">
+                <option value="auto" selected>Tự động (FASHN → Gemini Image → IDM-VTON)</option>
+                <option value="fal">fal.ai FASHN v1.5 (Nhanh ~12s, siêu nét)</option>
+                <option value="gemini">Gemini Flash Image (Dùng GEMINI_API_KEY)</option>
+                <option value="huggingface">Hugging Face IDM-VTON (Miễn phí)</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-primary btn-block" id="btnRunGenerativeTryOnPanel">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Chụp &amp; Tạo Ảnh Mặc Áo Thật Ngay
+            </button>
+          </div>
+
+          <!-- Selected Product Footer CTA -->
+          <div class="tryon-footer-cta">
+            <div class="tryon-selected-meta">
+              <strong id="tryonActiveShirtName">Áo Đấu Sân Nhà 2024/25</strong>
+              <span id="tryonActiveShirtPrice">520.000đ</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="btnTryonAddToCart">
+              <i class="fa-solid fa-cart-plus"></i> Thêm Mẫu Này Vào Giỏ Hàng
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI SUPPORT CHATBOT WIDGET ==================== -->
+  <div class="mu-chatbot-root" id="muChatbotRoot">
+    <button type="button" class="mu-chatbot-fab" id="muChatbotFab" aria-label="Mở Trợ Lý AI Quỷ Đỏ" aria-expanded="false">
+      <span class="chat-status-dot standby" id="muChatStatusDot" aria-hidden="true"></span>
+      <i class="fa-solid fa-robot"></i>
+      <span>Trợ lý AI</span>
+    </button>
+
+    <section class="mu-chatbot-panel" id="muChatbotPanel" role="dialog" aria-label="Trợ lý AI Red Devils Store">
+      <header class="mu-chat-header">
+        <div class="mu-chat-header-info">
+          <div class="mu-chat-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <h4>Trợ Lý AI Red Devils</h4>
+            <span class="mu-chat-engine-badge" id="muChatEngineBadge">Đang kết nối...</span>
+          </div>
+        </div>
+        <div class="mu-chat-header-actions">
+          <button type="button" class="mu-chat-icon-btn" id="muChatResetBtn" title="Làm mới cuộc trò chuyện" aria-label="Làm mới hội thoại">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button type="button" class="mu-chat-icon-btn" id="muChatCloseBtn" title="Đóng khung chat" aria-label="Đóng khung chat">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="mu-chat-suggestions">
+        <button type="button" class="mu-chat-suggest-btn" data-prompt="Mình cao 1m74 nặng 69kg mặc size gì?">Tư vấn size 1m74 69kg</button>
+        <button type="button" class="mu-chat-suggest-btn" data-prompt="Áo sân nhà 24/25 giá bao nhiêu?">Giá áo sân nhà 24/25</button>
+        <button type="button" class="mu-chat-suggest-btn" data-prompt="Cách lấy voucher giảm 70% đến 100% ở đâu?">Săn voucher 70%–100%</button>
+        <button type="button" class="mu-chat-suggest-btn" data-prompt="Hướng dẫn thử áo bằng camera AI">Cách thử áo AI</button>
+      </div>
+
+      <div class="mu-chat-messages" id="muChatMessages" aria-live="polite">
+        <!-- Messages populated by ai-chatbot.js -->
+      </div>
+
+      <form class="mu-chat-form" id="muChatForm">
+        <input type="text" id="muChatInput" placeholder="Hỏi về giá áo, size, voucher, thử áo..." autocomplete="off" maxlength="600">
+        <button type="submit" class="mu-chat-send-btn" id="muChatSendBtn" aria-label="Gửi tin nhắn">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </section>
+  </div>
+
   <!-- Confetti Canvas -->
   <canvas id="confettiCanvas"></canvas>
 
@@ -2167,7 +2420,9 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="motion-primitives.js"></script>
-  <script src="script.js?v=20261118-light-theme"></script>
+  <script src="script.js?v=20261212-cloud1"></script>
+  <script src="ai-chatbot.js?v=20261212-cloud1"></script>
+  <script src="ai-tryon.js?v=20261212-cloud1"></script>
 </body>
 
 </html>
