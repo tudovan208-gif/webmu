@@ -21,8 +21,10 @@
     window.location.port !== '8000';
   const API_BASE = isLocalOtherPort ? 'http://127.0.0.1:8000' : '';
 
-  // Prefer 100% local MediaPipe assets (zero CDN/network failures!), fallback to jsDelivr v1.2.3
-  const LOCAL_MEDIAPIPE_BASE = `${API_BASE}/vendor/mediapipe`;
+  // Resolve full URL for local MediaPipe assets (works at root / AND GitHub Pages subpath /webmu/#shop!)
+  const LOCAL_MEDIAPIPE_BASE = API_BASE
+    ? `${API_BASE}/vendor/mediapipe`
+    : new URL('vendor/mediapipe', window.location.href.split('#')[0]).href.replace(/\/$/, '');
   const CDN_MEDIAPIPE_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
   const CDN_POSE_MODEL_URL =
     'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
